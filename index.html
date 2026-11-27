@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdPulse — Open-Source Paid Ads & ROAS Analyzer</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 24px 16px; line-height: 1.5; }
+    .container { max-width: 920px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 28px; }
+    header h1 { font-size: 2rem; color: var(--accent); margin-bottom: 6px; }
+    header p { color: var(--muted); font-size: 0.95rem; }
+    .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; }
+    @media (max-width: 740px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .card h2 { font-size: 1.1rem; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 0.95rem;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    .metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .metric { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .metric span { display: block; font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .metric strong { font-size: 1.35rem; color: var(--text); margin-top: 4px; display: block; }
+    .status {
+      margin-top: 16px; padding: 12px 14px; border-radius: 10px; font-weight: 600; font-size: 0.92rem;
+      border: 1px solid var(--border); background: #0f172a;
+    }
+    .status.good { border-color: var(--green); color: var(--green); }
+    .status.warn { border-color: var(--yellow); color: var(--yellow); }
+    .status.bad { border-color: var(--red); color: var(--red); }
+    .actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    button {
+      flex: 1; padding: 10px 14px; border-radius: 8px; border: none; cursor: pointer;
+      font-weight: 600; font-size: 0.9rem; transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.9; }
+    .btn-primary { background: var(--accent); color: #0f172a; }
+    .btn-secondary { background: var(--border); color: var(--text); }
+    footer { text-align: center; margin-top: 28px; color: var(--muted); font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>AdPulse</h1>
+      <p>Zero-dependency paid media KPI calculator & break-even ROAS analyzer</p>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Campaign Inputs</h2>
+        <div class="field">
+          <label for="currency">Currency</label>
+          <select id="currency">
+            <option value="USD">USD ($)</option>
+            <option value="EGP">EGP (ج.م)</option>
+            <option value="SAR">SAR (ر.س)</option>
+            <option value="AED">AED (د.إ)</option>
+            <option value="EUR">EUR (€)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="spend">Ad Spend</label>
+          <input type="number" id="spend" value="1000" min="0" step="any" />
+        </div>
+        <div class="field">
+          <label for="impressions">Impressions</label>
+          <input type="number" id="impressions" value="50000" min="0" />
+        </div>
+        <div class="field">
+          <label for="clicks">Clicks</label>
+          <input type="number" id="clicks" value="1250" min="0" />
+        </div>
+        <div class="field">
+          <label for="conversions">Conversions / Purchases</label>
+          <input type="number" id="conversions" value="40" min="0" />
+        </div>
+        <div class="field">
+          <label for="revenue">Total Revenue</label>
+          <input type="number" id="revenue" value="4200" min="0" step="any" />
+        </div>
+        <div class="field">
+          <label for="margin">Product Profit Margin (%)</label>
+          <input type="number" id="margin" value="30" min="1" max="100" step="any" />
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Performance Breakdown</h2>
+        <div class="metrics">
+          <div class="metric"><span>ROAS</span><strong id="roas">0.00x</strong></div>
+          <div class="metric"><span>Break-Even ROAS</span><strong id="beRoas">0.00x</strong></div>
+          <div class="metric"><span>Net Profit</span><strong id="netProfit">0.00</strong></div>
+          <div class="metric"><span>CPA</span><strong id="cpa">0.00</strong></div>
+          <div class="metric"><span>CTR</span><strong id="ctr">0.00%</strong></div>
+          <div class="metric"><span>CPC</span><strong id="cpc">0.00</strong></div>
+          <div class="metric"><span>CPM</span><strong id="cpm">0.00</strong></div>
+          <div class="metric"><span>Conversion Rate</span><strong id="cvr">0.00%</strong></div>
+        </div>
+
+        <div id="statusBox" class="status">Enter campaign data to analyze profitability.</div>
+
+        <div class="actions">
+          <button class="btn-primary" id="exportCsv">Export CSV</button>
+          <button class="btn-secondary" id="copySummary">Copy Report</button>
+        </div>
+      </section>
+    </div>
+
+    <footer>Open-source under MIT License • Built for media buyers & marketers</footer>
+  </div>
+
+  <script>
+    const ids = ["currency", "spend", "impressions", "clicks", "conversions", "revenue", "margin"];
+    const els = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+    let latest = {};
+
+    function fmtMoney(val, curr) {
+      return `${val.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${curr}`;
+    }
+
+    function calculate() {
+      const curr = els.currency.value;
+      const spend = parseFloat(els.spend.value) || 0;
+      const impressions = parseFloat(els.impressions.value) || 0;
+      const clicks = parseFloat(els.clicks.value) || 0;
+      const conversions = parseFloat(els.conversions.value) || 0;
+      const revenue = parseFloat(els.revenue.value) || 0;
+      const margin = parseFloat(els.margin.value) || 0;
+
+      const roas = spend > 0 ? revenue / spend : 0;
+      const beRoas = margin > 0 ? 100 / margin : 0;
+      const netProfit = (revenue * (margin / 100)) - spend;
+      const cpa = conversions > 0 ? spend / conversions : 0;
+      const ctr = impressions > 0 ? (clicks / impressions) * 100 : 0;
+      const cpc = clicks > 0 ? spend / clicks : 0;
+      const cpm = impressions > 0 ? (spend / impressions) * 1000 : 0;
+      const cvr = clicks > 0 ? (conversions / clicks) * 100 : 0;
+
+      latest = { curr, spend, impressions, clicks, conversions, revenue, margin, roas, beRoas, netProfit, cpa, ctr, cpc, cpm, cvr };
+
+      document.getElementById("roas").textContent = `${roas.toFixed(2)}x`;
+      document.getElementById("beRoas").textContent = `${beRoas.toFixed(2)}x`;
+      document.getElementById("netProfit").textContent = fmtMoney(netProfit, curr);
+      document.getElementById("cpa").textContent = fmtMoney(cpa, curr);
+      document.getElementById("ctr").textContent = `${ctr.toFixed(2)}%`;
+      document.getElementById("cpc").textContent = fmtMoney(cpc, curr);
+      document.getElementById("cpm").textContent = fmtMoney(cpm, curr);
+      document.getElementById("cvr").textContent = `${cvr.toFixed(2)}%`;
+
+      const box = document.getElementById("statusBox");
+      box.className = "status";
+      if (spend === 0) {
+        box.textContent = "Enter ad spend to evaluate campaign profitability.";
+      } else if (netProfit > 0) {
+        box.classList.add("good");
+        box.textContent = `Profitable: ROAS (${roas.toFixed(2)}x) beats break-even (${beRoas.toFixed(2)}x).`;
+      } else if (Math.abs(netProfit) < 0.01) {
+        box.classList.add("warn");
+        box.textContent = "Break-Even: Campaign covers ad spend and product cost.";
+      } else {
+        box.classList.add("bad");
+        box.textContent = `Unprofitable: Need at least ${beRoas.toFixed(2)}x ROAS to break even.`;
+      }
+    }
+
+    document.getElementById("exportCsv").addEventListener("click", () => {
+      const rows = [
+        ["Metric", "Value"],
+        ["Currency", latest.curr],
+        ["Ad Spend", latest.spend],
+        ["Revenue", latest.revenue],
+        ["ROAS", `${latest.roas.toFixed(2)}x`],
+        ["Break-Even ROAS", `${latest.beRoas.toFixed(2)}x`],
+        ["Net Profit", latest.netProfit.toFixed(2)],
+        ["CPA", latest.cpa.toFixed(2)],
+        ["CTR", `${latest.ctr.toFixed(2)}%`],
+        ["CPC", latest.cpc.toFixed(2)],
+        ["CPM", latest.cpm.toFixed(2)],
+        ["Conversion Rate", `${latest.cvr.toFixed(2)}%`]
+      ];
+      const csv = rows.map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "adpulse-campaign-report.csv";
+      a.click();
+    });
+
+    document.getElementById("copySummary").addEventListener("click", async () => {
+      const text = [
+        `AdPulse Campaign Report (${latest.curr})`,
+        `Spend: ${latest.spend} | Revenue: ${latest.revenue}`,
+        `ROAS: ${latest.roas.toFixed(2)}x (Break-Even: ${latest.beRoas.toFixed(2)}x)`,
+        `Net Profit: ${latest.netProfit.toFixed(2)} ${latest.curr}`,
+        `CPA: ${latest.cpa.toFixed(2)} | CPC: ${latest.cpc.toFixed(2)} | CTR: ${latest.ctr.toFixed(2)}% | CVR: ${latest.cvr.toFixed(2)}%`
+      ].join("\n");
+      await navigator.clipboard.writeText(text);
+      const btn = document.getElementById("copySummary");
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy Report"), 1500);
+    });
+
+    ids.forEach(id => els[id].addEventListener("input", calculate));
+    calculate();
+  </script>
+</body>
+</html>
